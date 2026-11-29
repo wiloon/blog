@@ -1,0 +1,132 @@
+---
+title: "Issue, ADR, Spec, PR: 从想法到代码"
+author: "-"
+date: 2026-11-29T18:23:50+08:00
+lastmod: 2026-11-29T18:23:50+08:00
+url: issue-adr-spec-pr
+categories:
+  - development
+tags:
+  - github
+  - adr
+  - workflow
+  - remix
+  - AI-assisted
+---
+## 为什么写这篇
+
+做项目时我一直在用 GitHub issue、PR 和 ADR，但没系统想过它们各自管什么、怎么配合。几个具体问题：开 PR 一定要挂 issue 吗？写 ADR 要不要配一个 issue？ADR 写完还能不能改？这篇把讨论后的结论整理下来。
+
+一句话版本：issue 记"要不要做、为什么做"，ADR 记"选了什么、为什么"，spec 记"具体怎么做"，PR 是"改了什么代码"。
+
+## 从想法到代码的一条链
+
+| 阶段 | 产物 | 放在哪 | 会不会改 |
+| --- | --- | --- | --- |
+| 冒出一个想法 | issue（待分拣） | issue tracker | 讨论中随时补充 |
+| 讨论出难回退的决定 | ADR | 仓库 `docs/adr/` | accepted 后不改决定，变了就写新 ADR |
+| 定下具体方案 | spec | 一个 issue | 实施前可以改 |
+| 拆成任务 | 子 issue | issue tracker | 做完关闭 |
+| 改代码 | PR | 仓库 | 合并即定稿 |
+
+这是完整的路径，大部分事情只走其中一段，见后文「不是每件事都走完整条链」。
+
+## Issue：先记下来，再讨论
+
+脑子里冒出一个问题或想法，还没讨论、也不知道可不可行，先开一个 issue 记下来。人很容易忘事，错过那个场景可能就再也想不起来了。issue 就是这个外存。
+
+issue 里适合放的东西：
+
+- bug 报告：现象、复现步骤、环境
+- 功能想法，以及值不值得做、范围多大的讨论
+- 讨论出来的结论和背景，方便以后查"当初为什么这样"
+- 任务管理：标签、指派人、里程碑
+
+想法多了，issue 列表会和真正要做的任务混在一起。常见做法是用标签标状态：新建的 issue 先是 `needs-triage`（待分拣），看过之后再变成 `ready-for-agent`、`ready-for-human`、`needs-info` 或 `wontfix`。开源项目还常用 GitHub Discussions 放不成熟的想法，确定要做才转成 issue；个人项目用标签就够了。
+
+决定不做的 issue，关闭时写一句为什么。以后同样的想法再冒出来，能查到上次为什么没做。
+
+## ADR：只记决定和原因
+
+ADR（Architecture Decision Record，架构决策记录）出自 Michael Nygard 2011 年的文章 [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)。
+
+### 什么时候写
+
+不是每个决定都值得写。我用的是 Matt Pocock 的 `domain-modeling` skill 里的标准，三条同时成立才写：
+
+1. 难回退：以后改主意的代价很大
+2. 没上下文会让人意外：以后看代码的人会问"为什么要这么做"
+3. 有真实的取舍：确实有别的选项，因为具体原因选了这个
+
+典型的例子：用 monorepo、选哪个数据库、两个模块之间用事件通信而不是同步调用、某个看起来很怪但是故意的做法（比如不用 ORM 手写 SQL）、代码里看不出来的约束（合规要求、合作方的响应时间要求）。
+
+### 写多长
+
+比我原先以为的短得多。Matt 的模板只有一个标题加 1～3 句话：背景、决定、原因。"放弃了哪些方案"和"后果"是可选的，只在不显然时写，比如考虑过 GraphQL、因为某个不明显的原因选了 REST，就值得记一笔，不然半年后又有人提 GraphQL。
+
+模块怎么拆、接口长什么样、分几步做、怎么验收，这些不写进 ADR，写进 spec。
+
+### 写完能不能改
+
+决定还在讨论、ADR 还是 `proposed` 时，随便改。讨论通常就在这个 ADR 的 PR 里进行。
+
+ADR 状态变成 `accepted` 后，惯例是不改它的决定本身。决定变了就写一份新的 ADR，旧的留在原处、编号不变，状态改成 `superseded by ADR-NNNN`。这是 Nygard 原文就定下的规矩：ADR 记的是"当时为什么这么定"，被后来的想法反复改写，就没人知道当初怎么想的了。按编号读下去，能看到决策怎么演变。
+
+错别字、失效链接、状态字段这些可以照常改。
+
+### 和 issue 的关系
+
+- ADR 正文要自己讲清背景，可以引用引发它的 issue 编号，但不能写成"背景见 #123"：issue 可能被关、被迁走，ADR 要能单独读懂
+- 不为 ADR 单独开一个空 issue，里面只有一句"写 ADR-0012"，没有信息量
+- ADR 合并后，在引发它的 issue 里留一条评论指向它，从 issue 也能找到最终结论
+- 为落实这个决定开的任务 issue，链回这份 ADR
+
+## Spec：具体怎么做
+
+ADR 只说选了什么，具体方案写在 spec 里。业界的同类东西叫设计文档（design doc）或 RFC，比如 Rust 的 RFC、Python 的 PEP、Kubernetes 的 KEP，都比 ADR 长得多。
+
+在 Matt 的 skills 里，spec 是一个 GitHub issue，不是仓库里的文件。`to-spec` 把讨论整理成 spec 发到 issue tracker，结构是：
+
+- 问题陈述、解决方案（从用户角度）
+- 用户故事
+- 实现决策：要改哪些模块、接口、schema、API 约定
+- 测试决策
+- 不做什么（Out of Scope）
+
+spec 要遵守已有的 ADR。之后 `to-tickets` 把 spec 拆成可以独立验证的小任务，发成子 issue，标明谁阻塞谁。
+
+## PR：具体的代码改动
+
+PR 围绕一份具体的 diff：
+
+- 代码审查：逐行评论、要求修改、批准
+- CI：测试、lint 有没有通过
+- 合并的入口：分支保护规则卡在这里
+
+PR 描述里写 `Closes #123`（或 `Fixes #123`），合并后 issue 自动关闭，两边也会互相链接。一个 issue 可以对应多个 PR，一个 PR 也可以关掉几个 issue。
+
+### PR 一定要挂 issue 吗
+
+不用。开源社区的惯例大致是：
+
+- 小而明显的改动直接开 PR：错字、文档、依赖升级（Renovate、Dependabot 都是直接开 PR）、显而易见的小 bug。PR 描述就能说清为什么改
+- 大改动先开 issue：新功能、改接口或架构、有争议的方向。先让维护者认可方向，免得写完被一句"我们不打算做这个"拒掉。很多项目的 CONTRIBUTING.md 都要求非小改动先开 issue
+
+关键不在有没有 issue，而在"为什么改"有没有写下来。没有 issue 时就写在 PR 描述和 commit message 里，合并后 `git blame` 能一路追到这个 PR。
+
+## 不是每件事都走完整条链
+
+- 想法 → 关闭：讨论后不做，写明原因
+- 想法 → PR：大部分 bug 和小功能，不需要 ADR，也不需要 spec
+- PR 里顺手写 ADR：做着做着发现有个难回退的决定要定下来，ADR 跟着这个 PR 一起提交
+- 想法 → ADR → spec → 子 issue → PR：真正的大改动才走完整条链
+
+## 我原先理解错的地方
+
+原先我以为 ADR 会不断补充细节，最后变成指导开发的完整方案。实际上那是 spec 的角色。ADR 应该短，只记决定；spec 放在 issue 里，记具体怎么做。回头看，我自己项目里的一些 ADR 写得偏长，详细列了哪些锁保留、由哪个函数持有，这些更该放在 spec 和代码注释里。之后的新 ADR 按短的写，旧的不改。
+
+## 参考
+
+- Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)（2011）
+- [Matt Pocock skills](https://github.com/mattpocock/skills)：`domain-modeling`（ADR 格式与何时写）、`to-spec`、`to-tickets`、`triage`
+- GitHub Docs: [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
