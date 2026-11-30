@@ -2,7 +2,7 @@
 title: "ADR vs Task Spec：工程文档怎么分工"
 author: "-"
 date: 2026-06-28T12:05:00+08:00
-lastmod: 2026-06-28T12:05:00+08:00
+lastmod: 2026-12-01T06:11:52+08:00
 url: adr-vs-task-spec
 categories:
   - AI
@@ -45,7 +45,8 @@ Accepted / Proposed / Superseded
 
 关键特性：
 
-- **不可变**：决策变了不要改旧文件，而是新写一条 ADR，引用并标记旧的为 superseded。删除会抹掉历史，正是它要避免的。
+- **不可变**：决策变了不要改旧文件，而是新写一条 ADR，引用并标记旧的为 superseded。删除会抹掉历史，正是它要避免的。`proposed` 阶段例外，可以直接改。
+- **不写修订记录**：ADR 正文只写当前的决定。草案阶段改了什么写在 PR 和 commit message 里，accepted 之后的变化由新 ADR 和旧 ADR 的状态行承担。原因见 [Issue, ADR, Spec, PR](../development/issue-adr-spec-pr.md)。
 - **短小**：通常 200–500 字，只讲决策本身，不写实现细节。
 - **进版本库**：和代码放一起（常见 `docs/adr/`），让「为什么」就在工程师能找到的地方。
 
@@ -118,6 +119,8 @@ Task Spec 描述一个待完成任务的规格：目标、范围（含「不做�
 
 ## 两者如何配合
 
+> 后来我把 spec 改成放在 GitHub issue 里，不再放 `docs/tasks/`，ADR 也写得更短。新的做法见 [Issue, ADR, Spec, PR](../development/issue-adr-spec-pr.md)，本节保留当时的做法。
+
 最自然的用法是**一对组合**：ADR 锁定方向，Task Spec 负责落地。
 
 以本站把任务管理升级为 Linear Cycle 为例：
@@ -150,3 +153,9 @@ Task Spec（怎么做 + 验收，活文档）
 - [Architecture Decision Record – Martin Fowler](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html)
 - [ADR GitHub Organization](https://adr.github.io/)
 - [Harness engineering for coding agent users – Martin Fowler](https://martinfowler.com/articles/harness-engineering.html)
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-01 | ADR 关键特性补充 `proposed` 阶段可改、不写修订记录；「两者如何配合」加指向新文章的说明 | 同步 ADR 不写修订记录的结论，并链到更新的做法 |

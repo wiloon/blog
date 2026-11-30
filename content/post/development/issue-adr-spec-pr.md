@@ -2,7 +2,7 @@
 title: "Issue, ADR, Spec, PR: 从想法到代码"
 author: "-"
 date: 2026-11-29T18:23:50+08:00
-lastmod: 2026-11-29T18:23:50+08:00
+lastmod: 2026-12-01T06:11:52+08:00
 url: issue-adr-spec-pr
 categories:
   - development
@@ -74,6 +74,27 @@ ADR 状态变成 `accepted` 后，惯例是不改它的决定本身。决定变�
 
 错别字、失效链接、状态字段这些可以照常改。
 
+只改其中一条决定时也是这样：新 ADR 写明 `Supersedes ADR-0034 Decision 3` 和原因，旧 ADR 的状态改成 `amended by ADR-NNNN`；整份被取代才用 `superseded by`。两种情况旧文件都不删。
+
+### 为什么不直接改、靠 Git 追溯
+
+Nygard 2011 年提出 ADR 时 Git 早已普及，所以「新建一份」不是因为当年没有版本管理，也不是仪式感。理由有三条：
+
+- ADR 是给人读的决策日志。决定变了，变的原因本身就是一条值得记的决策。直接覆盖原文，读者只看到结论，要还原过程得去翻 `git log -p`，几乎没人这么做，AI agent 更不会。
+- 引用要稳定。代码注释、issue、别的 ADR 写着「见 ADR-0034 决策 3」，原文被悄悄改了，这些引用的意思也跟着变，引用的人却不知道。
+- 状态行一眼可见。看到 `superseded by ADR-0090`，读者马上知道这份过时了、该去看哪一份。
+
+这件事实践者之间有争论：也有团队把 ADR 当活文档直接改、靠 Git 追溯，好处是读者只读一份就够。我没找到严谨的对比研究。主流做法（Nygard 原文、MADR 模板、adr-tools，ThoughtWorks 技术雷达把 ADR 列为 Adopt）是 accepted 之后不改决定。如果某个领域的规则散在好几份 ADR 里，要按顺序拼起来才读得懂，就另写一份只讲现状的文档，链回各份 ADR 说明原因。
+
+### 不写修订记录
+
+ADR 里不放「修订记录」这一节，哪个状态都不放：
+
+- `proposed` 阶段直接改原文。改了什么、为什么改，写在 PR 描述和 commit message 里，Git 历史里都查得到。正文只写当前的决定。
+- `accepted` 之后，新的 ADR 本身就是变更记录，旧 ADR 只改头部的状态行。
+
+我之前项目里很多 ADR 末尾都有一节「修订记录」，每次修订往后追加一条。除了让正文变长，它还有一个实际的坏处：几个 PR 同时修订同一份 ADR 时，都往文件末尾同一处追加，第一个合并后，其余的全部冲突。我用 AI agent 流水线并行评审同一份 ADR 拆出的几个 issue 时就碰到了。现在的规则是新写的 ADR 不加修订记录，已经有的老 ADR 保持原样。
+
 ### 和 issue 的关系
 
 - ADR 正文要自己讲清背景，可以引用引发它的 issue 编号，但不能写成"背景见 #123"：issue 可能被关、被迁走，ADR 要能单独读懂
@@ -125,8 +146,16 @@ PR 描述里写 `Closes #123`（或 `Fixes #123`），合并后 issue 自动关�
 
 原先我以为 ADR 会不断补充细节，最后变成指导开发的完整方案。实际上那是 spec 的角色。ADR 应该短，只记决定；spec 放在 issue 里，记具体怎么做。回头看，我自己项目里的一些 ADR 写得偏长，详细列了哪些锁保留、由哪个函数持有，这些更该放在 spec 和代码注释里。之后的新 ADR 按短的写，旧的不改。
 
+另一个误区是在 ADR 末尾维护一节修订记录，见上文「不写修订记录」。
+
 ## 参考
 
 - Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)（2011）
 - [Matt Pocock skills](https://github.com/mattpocock/skills)：`domain-modeling`（ADR 格式与何时写）、`to-spec`、`to-tickets`、`triage`
 - GitHub Docs: [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-01 | 「写完能不能改」补充部分修改用 `amended by`；新增「为什么不直接改、靠 Git 追溯」「不写修订记录」两节；「我原先理解错的地方」补一条 | 补充 ADR 不写修订记录的结论 |

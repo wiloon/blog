@@ -2,7 +2,7 @@
 title: Harness Engineering 与状态锚点
 author: "-"
 date: 2026-04-20T13:03:41+08:00
-lastmod: 2026-11-21T12:00:00+08:00
+lastmod: 2026-12-01T06:11:52+08:00
 url: harness-engineering
 categories:
   - AI
@@ -189,7 +189,7 @@ Architectural Decision Record（架构决策记录），每个重要的设计决
 - 最终选择和理由
 - 后续影响
 
-ADR 是团队和 AI 理解「为什么这样设计」的关键依据，防止历史决策被遗忘或被无意覆盖。
+ADR 是团队和 AI 理解「为什么这样设计」的关键依据，防止历史决策被遗忘或被无意覆盖。accepted 之后决定变了就写新 ADR，正文不写修订记录，见 [Issue, ADR, Spec, PR](../development/issue-adr-spec-pr.md)。
 
 ### Task Specs — `docs/tasks/`
 
@@ -251,3 +251,4 @@ SDD 与 Vibe Coding 的对比、Spec 怎么写、何时从 Vibe 收敛到 Spec�
 | 时间 | 修改内容 | 原因 |
 | ---- | ---- | ---- |
 | 2026-06-28 | Task Specs 小节补充指向 [ADR vs Task Spec](./adr-vs-task-spec.md) 的链接 | 新增专文后建立交叉引用 |
+| 2026-12-01 | ADR 小节补充「accepted 后写新 ADR、不写修订记录」并链到 [Issue, ADR, Spec, PR](../development/issue-adr-spec-pr.md) | 同步 ADR 的修改规则 |
