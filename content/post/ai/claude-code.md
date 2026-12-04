@@ -2,7 +2,7 @@
 title: Claude Code 使用笔记
 author: "-"
 date: 2026-04-20T12:54:03+08:00
-lastmod: 2026-11-29T11:52:03+08:00
+lastmod: 2026-12-04T16:05:02+08:00
 ShowToc: true
 TocOpen: true
 UseHugoToc: true
@@ -51,6 +51,8 @@ claude
 | OpenAI Codex CLI | `AGENTS.md` |
 
 官方文档：<https://code.claude.com/docs/en/memory>
+
+`CLAUDE.md` 和 auto memory 分别该放什么，见 [CLAUDE.md vs Memory](./claude-md-vs-memory.md)。
 
 ### Claude Code 什么时候读 AGENTS.md
 
@@ -888,3 +890,4 @@ attempt to fix the code yourself, just report.
 | 2026-11-22 | 开启文章目录（`ShowToc`）；站内链接改为相对 `.md`；代码块注释改为英文 | 文章较长，需要从开头跳转到各章节；遵守博客内链与代码块规范 |
 | 2026-11-25 | 「Headless 模式」下新增「无人值守机器上的登录：claude setup-token」 | 服务器上的交互式登录会到期，需要长期 token 的用法 |
 | 2026-11-29 | 新增「Code Mode：用一段 JavaScript 完成多次工具调用」章节 | Claude Code 推出实验功能 Code Mode，它只能在交互式会话里用，并改变了 hook 和 auto mode 的行为 |
+| 2026-12-04 | 「CLAUDE.md 与 AGENTS.md」一节加上指向《CLAUDE.md vs Memory》的链接 | CLAUDE.md 和 auto memory 的分工另写成单独文章 |
