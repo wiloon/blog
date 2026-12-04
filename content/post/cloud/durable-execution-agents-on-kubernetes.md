@@ -117,4 +117,5 @@ Solo.io 发起，2025 年 5 月进入 CNCF Sandbox（[CNCF 项目页](https://ww
 - 三种方案达到的效果相同：已开始的任务用旧版本跑完，新任务用新版本，两个版本的数据要兼容。区别在由谁来保证：文件系统路径、Temporal 服务端，还是镜像和 K8s。
 - Durable execution 多给了一样东西：任务中途挂了能续跑。但 baton 的一次 CLI 调用是黑盒，这个好处只体现在调用之间的流程编排上，代价是重写调度层。
 - 每任务一个容器是各家云端 agent 产品的做法，K8s 社区也在用 Agent Sandbox 把它标准化。对 baton 来说，最大的障碍是订阅登录和凭据隔离，其次是存储和 e2e 的资源。
+- 哪些现成项目能直接拿来用、哪些只能参考，见 [Coding Agent Platforms Compared](./coding-agent-platforms-vs-baton.md)。
 - 版本目录方案和这两条路不冲突：现在先用它解决部署停流水线的问题；以后要把任务搬上 K8s，ADR 0026 定下的数据兼容规则照样适用。
