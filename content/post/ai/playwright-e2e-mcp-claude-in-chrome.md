@@ -18,7 +18,7 @@ tags:
 
 ## 为什么记这个
 
-ENX 用一条 Agent 流水线（baton）开发：ser8 上的 agent 领 GitHub Issue、写代码、跑测试，另一个 agent 审代码和截图，过了就合并。2026-12-04 我把规则改成「流水线管合并，我管发布」（见 [Ship / Show / Ask](./ship-show-ask.md)）：UI 改动不再等我看完才合并，我在发版前到 HomeLab 上集中检查。
+ENX 用一条 Agent 流水线（baton）开发：ser8 上的 agent 领 GitHub Issue、写代码、跑测试，另一个 agent 审代码和截图，过了就合并。2026-12-04 我把规则改成「流水线管合并，我管发布」（见 [Ship / Show / Ask](../development/ship-show-ask.md)）：UI 改动不再等我看完才合并，我在发版前到 HomeLab 上集中检查。
 
 这样发版前的检查就更重要了。讨论怎么让 AI 帮忙做这一步时，冒出来三个名字都带「浏览器」「Playwright」的东西，很容易混在一起，所以把它们的区别记下来。
 
@@ -71,7 +71,7 @@ Playwright 1.56 自带了三个 agent：planner 探索应用、写 Markdown 测�
 
 ## 相关
 
-- [Ship / Show / Ask](./ship-show-ask.md)
+- [Ship / Show / Ask](../development/ship-show-ask.md)
 - [Cypress vs Playwright](../web/cypress-vs-playwright.md)
 - Playwright MCP：<https://github.com/microsoft/playwright-mcp>
 - Claude Code 的 Chrome 集成：<https://code.claude.com/docs/en/chrome>
