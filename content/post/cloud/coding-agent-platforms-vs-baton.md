@@ -40,9 +40,9 @@ baton 是我自己写的 agent 流水线，跑在家用服务器 SER8 上。它�
 
 ### 1. Kelos
 
-[kelos-dev/kelos](https://github.com/kelos-dev/kelos)，Apache-2.0。自我介绍是"Kubernetes 原生的、编排自主 AI 编码 agent 的框架"。我看的时候有 363 个 star，提交两千多次，没有看到正式 release，算是活跃的早期项目。
+[kelos-dev/kelos](https://github.com/kelos-dev/kelos)，Apache-2.0。自我介绍是"Kubernetes 原生的、编排自主 AI 编码 agent 的框架"。我看的时候有 363 个 star，提交两千多次，版本到 v0.66.0，算是活跃的早期项目。
 
-它是这次查到的和 baton 最像的项目：
+它是这次查到的和 baton 最像的项目（项目情况和设计取舍见下文"Kelos 细看"）：
 
 - **支持的 agent**：Claude Code、OpenAI Codex、Google Gemini、OpenCode、Cursor，也可以用自定义镜像。
 - **资源模型**：一组 CRD。`Task` 是一次 agent 运行，以 Job 的形式跑，每个任务一个 pod，工作区由内置的 `git-clone` init 容器现拉；`TaskPipeline` 是有序的多个阶段，可以分叉（matrix），前一阶段失败后面不跑；`TaskSpawner` 负责从外部来源生成任务；`Session` 是可以重连的长会话，以 StatefulSet 运行；还有 `Workspace`、`AgentConfig`、`WorkerPool`。
@@ -51,7 +51,7 @@ baton 是我自己写的 agent 流水线，跑在家用服务器 SER8 上。它�
 - **结果**：Task 的状态里有 PR 链接、费用、输入输出 token；可以把状态评论和 GitHub Check Run 写回 GitHub。
 - **PR**：Kelos 自己不开 PR，是 prompt 里让 agent 去开；有一个审 PR 的 TaskSpawner 示例，能把 review 评论喂给 agent。
 
-文档里没有提到的：跨厂商审查、按配额选厂商、中断任务的续跑、审查轮数上限和交接规则。
+核心 API 里没有的：跨厂商审查、按配额选厂商、中断任务的自动续跑、审查轮数上限和自动交接。
 
 ### 2. Agent Sandbox
 
@@ -69,7 +69,7 @@ baton 是我自己写的 agent 流水线，跑在家用服务器 SER8 上。它�
 - Codex 的云端任务：每个任务一个容器，签出指定分支或提交，容器状态缓存最多 12 小时，方便后续追问（[Codex 云环境](https://developers.openai.com/codex/cloud/environments)）。
 - Claude Code on the web：每个会话一个隔离沙箱；git 凭据和签名密钥不进沙箱，git 操作经过一个代理（[Claude Code on the web](https://www.anthropic.com/news/claude-code-on-the-web)）。
 
-都是托管产品，只能用自家模型，不能自己部署整套。
+都是托管产品，只能用自家模型，不能自己部署整套。开源的部分：Codex 的 CLI 本身（[openai/codex](https://github.com/openai/codex)，Apache-2.0，Rust 写的），以及云端任务用的基础镜像的参考实现 [openai/codex-universal](https://github.com/openai/codex-universal)：一个预装多种语言运行时的 Docker 镜像，用环境变量选版本；README 说明它和线上环境不完全一样。云端调度任务的那部分没有开源。
 
 ### 4. GitHub Actions 里的 agent
 
@@ -91,12 +91,41 @@ baton 是我自己写的 agent 流水线，跑在家用服务器 SER8 上。它�
 | | 能接各家订阅 CLI | 从 GitHub issue 触发 | 多阶段流水线 | 每任务隔离 | 跨厂商审查 / 配额选择 | 中断续跑 | 自己部署 |
 |---|---|---|---|---|---|---|---|
 | baton（现在） | 是（4 家） | 是 | 是 | 否（同一用户 + guard） | 是 | 部分（续跑一次） | 是，单机 |
-| Kelos | 是（含 OAuth） | 是 | 是（TaskPipeline） | 是，pod | 否 | 未提到 | 是，K8s |
+| Kelos | 是（含 OAuth） | 是 | 是（TaskPipeline，靠人发命令推进） | 是，pod | 靠配置固定角色 | Session 持久卷 | 是，K8s |
 | Agent Sandbox | 运行时，不管 | 否 | 否 | 是，pod + gVisor | 否 | 否（但有持久存储） | 是，K8s |
 | Codex cloud / Claude Code web | 只自家 | 部分 | 否 | 是 | 否 | 否 | 否 |
 | claude-code-action / codex-action | 一个 action 一家 | 是 | 靠 workflow 拼 | 是，runner | 否 | 否 | runner 可自托管 |
 | OpenHands resolver | 否，自己的 agent | 是 | 否 | 是，容器 | 否 | 否 | 是 |
 | Temporal + Agents SDK | 否，要自己写 agent | 自己写 | 自己写 | 自己接沙箱 | 自己写 | 是 | 是 |
+
+## Kelos 细看：它为什么没有 baton 的那些规则
+
+Kelos 支持的厂商和 baton 差不多，按理说也会遇到配额、交叉审查、交接这些问题。翻了它的仓库、自开发配置和 issue（2026-12-04）：
+
+**项目情况**
+
+- 2026 年 2 月建立，Apache-2.0，不属于 CNCF，没有 GOVERNANCE 或 MAINTAINERS 文件。
+- 2119 次提交里 2051 次来自同一个人（gjkim42，约 97%），第二名 47 次，一共 13 个贡献者。
+- 大约每一两周发一个版本，当时最新是 v0.66.0（2026-11-30）。
+
+也就是说，它和 baton 一样，基本是一个人在写，只是做得更早、更通用，有少量外部贡献者。
+
+**它怎么用自己开发自己**
+
+[self-development](https://github.com/kelos-dev/kelos/blob/main/self-development/README.md) 目录里有十几个 spawner。关键是触发方式：写代码由维护者在 issue 里评论 `/kelos pick-up` 触发，审查由 PR 评论 `/kelos review` 触发，计划、压缩提交也一样靠命令。每个角色固定一家：写代码和回应 PR 用 Codex，审查、计划、分诊用 Claude Opus，几个日常巡检用 Claude Sonnet。还有一些 cron 任务模拟新用户、提改进建议，但它们只维护一个"待处理 issue 槽位"，不会自己往下推进。
+
+所以 Kelos 的流水线是"人发命令，agent 执行一步"，每一步之间是人在推进。baton 是从 issue 一路自动跑到合并。baton 那些规则，几乎都是"中间没有人"带来的：
+
+| 问题 | baton 的做法 | Kelos 的做法 |
+|---|---|---|
+| 配额 | 按各家剩余配额和重置时间打分选厂商 | 每个角色固定一家；e2e 把 Codex 配额用光的 issue（#1327）以"不计划做"关闭；成本预算（#355）还是提议 |
+| 交叉审查 | 规则保证写和审不是同一家 | 靠配置：审查固定 Claude，写代码固定 Codex |
+| 交接 | 审查到上限、改到敏感路径等自动打 `ready-for-human` 并通知 | 每一步本来就由人触发；有 `needs-input`、`actor/human` 之类的标签和 Slack 通知 |
+| 中断续跑 | 续跑同一个会话一次 | `Session` 用持久卷保存工作区，pod 换了还能接着用；失败任务自动重试还是提议（#369、#1570） |
+| GitHub 速率限制 | 有退避 | 还没处理（#685，开着） |
+| agent 拿不到推送权限 | guard hook 拦 | v0.65.0 起可以不把 GitHub token 给 agent 容器（`agentGitHubToken: None`），只用来 clone |
+
+它不是没遇到这些问题，而是用"人在每一步之间"把它们消掉了。代价是要人一直在场发命令，这恰好是 baton 想去掉的。
 
 ## 结论一：没有能直接替代 baton 的
 
@@ -107,7 +136,7 @@ baton 是我自己写的 agent 流水线，跑在家用服务器 SER8 上。它�
 1. **baton 保留规则层，执行层换成 Kelos**：baton 决定"做什么、谁来做"，生成 Kelos 的 Task；Kelos 负责起 pod、拉代码、注入凭据、收结果。
 2. **baton 自己在 K8s 上起 pod**：参考 Kelos 和 Agent Sandbox 的设计，baton 直接创建 Job 或 Sandbox。
 
-第一种省事，但把执行层交给一个还没有正式 release 的项目；第二种多写代码，但只依赖 K8s 本身。这需要一个原型来比较，我开了一个探索性的 issue：wiloon/baton#538。
+第一种省事，但执行层依赖一个基本由一个人维护、接口每周都在变的项目；第二种多写代码，但只依赖 K8s 本身。这需要一个原型来比较，我开了一个探索性的 issue：wiloon/baton#538。
 
 ## 结论二：可以借鉴的地方
 
