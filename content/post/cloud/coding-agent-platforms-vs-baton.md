@@ -168,6 +168,48 @@ baton 的 ADR 0022 为了解决崩溃窗口，规定了三条：副作用之前�
 
 baton 现在是 agent 和凭据在同一个用户下，靠 guard 拦"读密钥"。搬到 pod 以后可以做得更彻底：GitHub token 只给 baton 的控制面，agent 的 pod 只拿到模型的登录凭据，推代码走代理或由控制面完成。
 
+## baton 怎么和 Kelos 配合
+
+### 没人发命令时，谁来驱动 Kelos
+
+继续翻了 Kelos 的配置和 issue：
+
+- 不需要人发命令的：cron 任务（每天更新镜像、自查配置、模拟新用户）；分诊 agent（任何人开 issue 都会触发，自动打类型、优先级标签，判断交给 agent 还是人）。
+- 必须人发命令的：真正写代码（只认维护者本人在 issue 下评论 `/kelos pick-up`）、回应 PR。
+- agent 驱动 agent：只做到机器人评论 `/kelos review` 能触发审查；写代码这一步特意排除机器人评论，防止自己触发自己。让 agent 自己创建任务的 MCP 接口（#829）、多步任务自动串联（#283）都还是提议。#283 里写着，目前多步工作流"需要外部编排"。
+- 作者组织下的其他仓库（kanon 管理各家 agent 配置、agora 是人和 agent 的消息协调、aloop 是单 agent 消费收件箱的框架、open-actions 是 K8s 上的 Actions 替代品）都不是 Kelos 之上的调度层。
+
+所以无人值守的流水线，Kelos 上面必须再有一层调度，这一层正是 baton。已经有人这样用：一家叫 Cosmos 的公司在 #1566 里说，他们用自己的调度器把审 PR 的 agent 派到 Kelos 上跑。
+
+### 接口：只走 K8s API
+
+Kelos 是装在集群里的 controller（Helm chart，依赖 cert-manager）。它的集成文档给外部系统的路子是：创建 Task，等它完成，读 `status.results`（分支、提交、PR、费用、token），再决定下一步；可以用 `kubectl apply`、`kelos run` 或任意 K8s 客户端，没有单独的 REST API。
+
+对 baton 来说：
+
+- SER8 上的 baton 用一个只能管自己 namespace 的 ServiceAccount 连集群 API；
+- baton 里加一个可配置的执行后端：`local`（现在在 SER8 上直接跑 CLI，默认）或 `kelos`，可以按仓库、按步骤选；
+- 接口保持很薄，只碰 Task 的创建和状态，万一 Kelos 停止维护，换成自己建 Job 的代价很小；
+- 调用它而不是复制它的代码，两个项目各自发展；用的过程中发现它的问题，就去提 issue 或 PR。
+
+这和 Airflow 的 Executor、GitLab Runner 的 executor 是同一种设计：调度和规则留在自己的系统里，执行交给可替换的后端。
+
+### 规则层能不能交给 AI agent
+
+想过一个问题：能不能不要 baton，用 Claude Code 加几个 skill 来当规则层？我的判断是不合适：
+
+- 配额、安全 guard、owner 审查路径、合并门槛，这些判断要每次都一样、出了问题能查原因，适合写成代码；
+- 让一个 agent 会话一直值守调度，它自己也在消耗它要分配的配额；
+- baton 现在已经是"规则写成代码，模糊的地方问模型"（交接时让 advisor 判断怎么处理）。Kelos 也一样：触发规则写在 YAML 里，只有分诊这种模糊判断交给 agent。
+
+### 协议
+
+baton、Kelos、Agent Sandbox 都是 Apache-2.0，Temporal 是 MIT，都是宽松协议，互相兼容。区别是 MIT 很短，只要求保留版权和许可声明；Apache-2.0 另外明确授予专利许可（谁拿专利起诉就失去许可），要求注明改动过的文件，并保留 NOTICE。baton 通过 K8s API 调用 Kelos，两个程序各自运行，不涉及代码合并；只有复制代码时才需要保留声明并写进 NOTICE。
+
+### 计划
+
+在 wiloon/baton#538 下拆成了几个子 issue：在 HomeLab 集群装 Kelos 并给 SER8 建最小权限的 ServiceAccount；订阅登录和出站；手工建一个 Kelos Task 跑通一次；设计可配置的执行后端；量 enx 每次重新 clone、装依赖的开销。等 agent 运行都搬进 pod，再考虑把 baton 自己也搬进集群（baton#549，低优先级）。
+
 ## 小结
 
 - 没有能直接替代 baton 的现成方案。最接近的是 Kelos，它解决了"在 K8s 上用订阅登录跑各家 CLI"，但没有 baton 的规则层。
