@@ -2,7 +2,7 @@
 title: "Issue, ADR, Spec, PR: 从想法到代码"
 author: "-"
 date: 2026-11-29T18:23:50+08:00
-lastmod: 2026-12-01T06:11:52+08:00
+lastmod: 2026-12-06T11:08:45+08:00
 url: issue-adr-spec-pr
 categories:
   - development
@@ -24,7 +24,8 @@ tags:
 | 阶段 | 产物 | 放在哪 | 会不会改 |
 | --- | --- | --- | --- |
 | 冒出一个想法 | issue（待分拣） | issue tracker | 讨论中随时补充 |
-| 讨论出难回退的决定 | ADR | 仓库 `docs/adr/` | accepted 后不改决定，变了就写新 ADR |
+| 讨论出难回退的决定 | decision issue | issue tracker | ADR 合并时自动关闭 |
+| 把决定写下来 | ADR | 仓库 `docs/adr/` | accepted 后不改决定，变了就写新 ADR |
 | 定下具体方案 | spec | 一个 issue | 实施前可以改 |
 | 拆成任务 | 子 issue | issue tracker | 做完关闭 |
 | 改代码 | PR | 仓库 | 合并即定稿 |
@@ -98,9 +99,26 @@ ADR 里不放「修订记录」这一节，哪个状态都不放：
 ### 和 issue 的关系
 
 - ADR 正文要自己讲清背景，可以引用引发它的 issue 编号，但不能写成"背景见 #123"：issue 可能被关、被迁走，ADR 要能单独读懂
-- 不为 ADR 单独开一个空 issue，里面只有一句"写 ADR-0012"，没有信息量
+- 每个新决定先开一个简短的 decision issue，ADR 的 PR 合并时把它关掉，见下一节
 - ADR 合并后，在引发它的 issue 里留一条评论指向它，从 issue 也能找到最终结论
 - 为落实这个决定开的任务 issue，链回这份 ADR
+
+### decision issue：用 issue 依赖等 ADR 合并
+
+落实一个新决定的任务，要等 ADR 合并后才能开始，否则 agent 会按还没定下来的方案去做。我原来的做法是：ADR 合并之后，再给任务 issue 打 `ready-for-agent`。结果每合一份 ADR，都得回来手动打一次标签。
+
+GitHub 的 issue 依赖（Relationships 里的 "blocked by"）本来能表达"这个任务等那件事"，我的 agent 流水线也会跳过还有打开的阻塞项的 issue。问题是阻塞项只能是 issue，不能是 PR。我试过把 ADR 的 PR 设成任务 issue 的阻塞项，GitHub 直接拒绝：`422 Target issue may only be an issue`。
+
+所以现在给每个新决定配一个 decision issue：
+
+1. 先开一个简短的 decision issue，写清要定什么、建议怎么定，打 `decision` 标签。它不是任务，永远不打 `ready-for-agent`
+2. ADR 的 PR 描述里写 `Closes #<decision issue>`
+3. 任务 issue 设成 blocked by 这个 decision issue，可以马上打 `ready-for-agent`
+4. ADR 的 PR 合并，GitHub 自动关闭 decision issue，阻塞解除，流水线下一轮就开始做任务
+
+如果 ADR 的 PR 没合并就关了，decision issue 还开着，任务就一直等着，不会按被否掉的方案开工。
+
+这和上一版"不为 ADR 开空 issue"的规则相反，但两者针对的不是一回事。没有信息量、只写一句"写 ADR-0012"的 issue 确实没用。decision issue 写了要定的问题和建议，更重要的是它是依赖关系里的一个节点。大项目也是这样做的：Kubernetes 的每个 KEP 在 `kubernetes/enhancements` 里都有一个 tracking issue，KEP 的编号就是这个 issue 的编号；Rust 的 RFC 合并时，第一步就是开一个 tracking issue。多开、多关一个 issue 的活，可以交给 agent 去做。
 
 ## Spec：具体怎么做
 
@@ -148,14 +166,20 @@ PR 描述里写 `Closes #123`（或 `Fixes #123`），合并后 issue 自动关�
 
 另一个误区是在 ADR 末尾维护一节修订记录，见上文「不写修订记录」。
 
+还有一个是"不为 ADR 开 issue"。为了少开空 issue 定下这条规则，结果每合并一份 ADR 都要人回来打标签。现在每个决定配一个 decision issue，见上文「decision issue：用 issue 依赖等 ADR 合并」。
+
 ## 参考
 
 - Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)（2011）
 - [Matt Pocock skills](https://github.com/mattpocock/skills)：`domain-modeling`（ADR 格式与何时写）、`to-spec`、`to-tickets`、`triage`
 - GitHub Docs: [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- GitHub Docs: [Creating issue dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)
+- Rust Forge: [RFC merge procedure](https://forge.rust-lang.org/lang/rfc-merge-procedure.html)
+- [kubernetes/enhancements](https://github.com/kubernetes/enhancements)：KEP tracking issues
 
 ## 维护记录
 
 | 时间 | 修改内容 | 原因 |
 | ---- | -------- | ---- |
+| 2026-12-06 | 新增「decision issue：用 issue 依赖等 ADR 合并」；「和 issue 的关系」去掉"不为 ADR 开空 issue"，改为配 decision issue；流程表加一行；「我原先理解错的地方」补一条 | 任务等 ADR 合并时不用再手动打标签 |
 | 2026-12-01 | 「写完能不能改」补充部分修改用 `amended by`；新增「为什么不直接改、靠 Git 追溯」「不写修订记录」两节；「我原先理解错的地方」补一条 | 补充 ADR 不写修订记录的结论 |
