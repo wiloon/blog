@@ -20,6 +20,19 @@ Auto-merge 是 GitHub PR 上的一个开关：先把 PR 标记为“条件满足
 
 它不绕过任何规则。能不能合并仍然由分支保护（branch protection）或 ruleset 决定，auto-merge 只是把“等待”这一步交给 GitHub。
 
+## 背景：我为什么给 baton 开 auto-merge
+
+[baton](../projects/baton.md) 的 `main` 分支保护要求两项检查（`test`、`gitleaks`）通过，并且勾了 “Require branches to be up to date before merging”。2026-12 初的情况：
+
+- 一次 CI 要 6 到 8 分钟
+- `main` 一天合并二十多个 PR，大部分是 agent 提的，而且成批出现，密的时候十几分钟一个
+
+我手动合并一个 PR 的过程是：更新分支 → 等 CI → 过一阵回来点合并 → 发现这期间 `main` 又进了新提交，分支又落后 → 再更新、再等。几轮下来一直合不进去。
+
+开 auto-merge 解决的是“过一阵回来”这一段：CI 一绿就合并，落后的窗口从“我回来之前”缩短到“CI 跑完之前”。但它解决不了全部：CI 跑的那几分钟里 `main` 又进了提交，PR 还是会落后，auto-merge 只会继续等，不会自己更新分支（见下文“容易踩的坑”）。
+
+彻底的解法是 merge queue，但它只对组织（organization）名下的仓库开放，baton 在个人账号下，用不了。剩下的办法是关掉 strict，或者用 workflow 在 `main` 有新提交时自动更新开了 auto-merge 的 PR，见下文。
+
 ## 两层开关
 
 1. 仓库级：Settings → General → Pull Requests → **Allow auto-merge**。默认关闭，需要仓库管理员权限打开。
@@ -67,7 +80,11 @@ gh pr update-branch <number>            # merge main into the PR branch
 gh pr update-branch <number> --rebase   # or rebase onto main
 ```
 
-更新后 CI 重新跑，通过后 auto-merge 继续生效。并发 PR 多的仓库，这个问题更适合用 merge queue 解决。
+更新后 CI 重新跑，通过后 auto-merge 继续生效。`main` 变动频繁时可能一直追不上，有三种处理方式：
+
+- merge queue：GitHub 替你排队、合并、验证。只有组织名下的仓库能用。
+- 关掉 strict：PR 自己的 CI 过了就合并，哪怕落后几个提交（有冲突时仍然合不了）。两个 PR 各自没问题、合在一起才出错的情况，靠 `main` 上的 push CI 在合并后发现。代价是 `main` 偶尔会红。
+- 保留 strict，加一个在 `main` push 时触发的 workflow，对开了 auto-merge 且落后的 PR 执行 `update-branch`。不用人管，但会多跑几轮 CI。
 
 **没有写权限的人推了新提交，auto-merge 会被取消。** 比如外部贡献者在已启用 auto-merge 的 PR 上又推了代码，需要有写权限的人重新启用。改 PR 的目标分支也会取消。
 
@@ -80,6 +97,7 @@ gh pr update-branch <number> --rebase   # or rebase onto main
 | 解决的问题 | 不用等 CI 跑完再手动点合并 | 多个 PR 同时合并时，保证每个都在最新 `main` 上验证过 |
 | 分支落后时 | 需要更新 PR 分支后重跑 CI | 队列自动把 PR 和前面的改动合在一起再跑检查 |
 | 适合 | PR 不多的仓库、机器人提的 PR | PR 多、`main` 变动频繁的仓库 |
+| 可用范围 | 所有仓库 | 组织名下的仓库（个人账号的仓库不能用） |
 
 分支要求 merge queue 时，`gh pr merge` 不需要指定合并方式：检查还没过就启用 auto-merge，已经过了就进队列。
 
