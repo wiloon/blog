@@ -2,12 +2,14 @@
 title: windows basic, win basic
 author: "-"
 date: 2011-10-14T05:20:22+00:00
+lastmod: 2026-12-07T15:52:03+08:00
 url: windows
 categories:
   - Desktop
 tags:
-  - reprint
+  - windows
   - remix
+  - AI-assisted
 ---
 ## windows basic, win basic
 
@@ -402,4 +404,26 @@ slmgr.vbs -xpr 显示: 是否彻底激活
 
 ## dd for windows
 
+Windows 上的 dd 可以把 Linux 的 hybrid ISO 写进 U 盘（`j:` 是 U 盘盘符）：
+
+```bash
 dd if=install-amd64-minimal-20150910.iso of=\\.\j: bs=4M
+```
+
+Windows 的安装 ISO 不能用 dd 写入，写出来不能启动，做法见 [Windows 安装 U 盘制作总览](./usb-installer.md)。
+
+## 启用 Hyper-V
+
+在管理员 PowerShell 中执行，完成后重启：
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+```
+
+参考：[Enable Hyper-V on Windows](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v)
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| --- | --- | --- |
+| 2026-12-07 | dd 一节补充说明 Windows ISO 不能 dd，链接到 Windows 安装 U 盘总览；从原 windows-install.md 移入启用 Hyper-V 的命令；标签去掉 reprint，加 AI-assisted | 整理 Windows 安装 U 盘系列文章 |
