@@ -1,8 +1,8 @@
 ---
-title: "GitHub CODEOWNERS：自动分配 PR Reviewer"
+title: "GitHub CODEOWNERS：自动分配 PR Reviewer，配合 Ruleset 强制审核"
 author: "-"
 date: 2026-07-17T11:32:36+08:00
-lastmod: 2026-07-17T11:32:36+08:00
+lastmod: 2026-12-08T10:22:24+08:00
 url: github-codeowners
 categories:
   - development
@@ -10,6 +10,7 @@ tags:
   - github
   - git
   - codeowners
+  - ruleset
   - remix
   - AI-assisted
 ---
@@ -108,9 +109,50 @@ CODEOWNERS 单独存在时，只是"自动加 reviewer"，并不会阻止合并�
 
 `enforce_admins`（Terraform GitHub provider 里 `github_branch_protection` 资源的字段）为 `true` 时，仓库管理员/owner 也必须遵守所有分支保护规则（包括必须走 PR、必须有人 approve）；为 `false` 时，管理员/owner 可以绕过这些限制，直接 push 或者不经审批合并 PR。这个开关决定的是"规则对谁生效"，和 CODEOWNERS 是否触发是两回事。
 
+## 用 Ruleset 代替分支保护
+
+分支保护规则（branch protection rule）是老机制，GitHub 现在更推荐用仓库规则集（ruleset）：Settings → Rules → Rulesets。两者能表达的约束大体一样，"Require a pull request before merging" 和 "Require review from Code Owners" 在 ruleset 里是 "Require a pull request before merging" 规则下的选项。区别主要在管理方式：
+
+| | 分支保护规则 | Ruleset |
+| --- | --- | --- |
+| 作用范围 | 每条规则对应一个分支名 pattern | 一个规则集可以用多个 pattern 选中多个分支或 tag |
+| 叠加 | 一个分支只命中一条规则 | 多个规则集可以同时生效，取最严格的组合 |
+| 绕过 | `enforce_admins` 只能决定管理员要不要遵守 | 有明确的 bypass list，可以按角色、团队或 GitHub App 单独放行 |
+| 状态 | 立即生效 | 可以先设为 Disabled 准备好，再切到 Active |
+| 可见性 | 只有管理员能看到配置 | 有读权限的人都能看到哪些规则在生效 |
+
+公开仓库免费可用；个人账号的私有仓库需要 GitHub Pro，组织的私有仓库需要 Team 及以上，这一点两者一样。组织级规则集（一次管所有仓库）需要 Team 或 Enterprise。
+
+一个只保护几个敏感文件的最小配置：
+
+```text
+# .github/CODEOWNERS
+/bin/guard.sh            @wiloon
+/baton/credentials.py    @wiloon
+```
+
+再建一个 ruleset，目标分支选默认分支，打开 "Require a pull request before merging" 和其中的 "Require review from Code Owners"，bypass list 留空。这样改到这两个文件的 PR，没有 `@wiloon` 的 approve 就合不进去；其他文件不受影响。
+
+## 自动化和人用同一个账号时，这套规则会失效
+
+GitHub 不允许 PR 作者 approve 自己的 PR，作者的 review 也不计入要求的 approve 数。如果自动化工具（CI 机器人、AI agent 流水线）用的是 owner 自己的账号或 PAT 来开 PR：
+
+- 这些 PR 的作者就是 owner，owner 没法 approve 它们，"Require review from Code Owners" 会把它们永远卡住；
+- 想让它们能合并，就只能把 owner 加进 bypass list，而这样规则对 owner 的账号就不起作用了，自动化用同一个账号也一样绕过，保护等于没有。
+
+所以平台层的强制审核有一个前提：自动化要有自己的身份，PR 的作者是机器人，审批的是人。给自动化单独身份的做法见 [GitHub App vs Machine User](./github-app-vs-machine-user.md)。
+
 ## 小结
 
 - CODEOWNERS 解决的是"改了这段代码该找谁 review"的自动化，本身不是强制门槛
 - 要变成强制门槛，必须配合分支保护里的 "Require pull request" + "Require review from Code Owners"
 - 团队作为 owner 前，先确认团队对仓库有 Write 权限、且不是 secret 团队，否则规则形同虚设
 - 越靠后的 pattern 优先级越高，这点和 `.gitignore` 的思路不一样，容易踩坑
+- 新仓库优先用 ruleset：可以叠加，可以按 GitHub App 放行，配置对协作者可见
+- 自动化和人共用一个账号时，code owner 审核没法生效；先给自动化单独身份
+
+## 维护记录
+
+| 日期 | 说明 |
+| --- | --- |
+| 2026-12-08 | 补充 ruleset 与分支保护规则的区别，以及自动化与 owner 共用账号时 code owner 审核失效的问题 |
