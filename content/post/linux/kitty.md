@@ -2,11 +2,13 @@
 title: kitty
 author: "-"
 date: 2026-02-20T17:35:23+08:00
+lastmod: 2026-12-10T06:58:23+08:00
 url: kitty
 categories:
   - Linux
 tags:
-  - reprint
+  - kitty
+  - tmux
   - remix
   - AI-assisted
 ---
@@ -15,6 +17,10 @@ tags:
 kitty 是一个 GPU based terminal
 
 https://sw.kovidgoyal.net/kitty/
+
+### kitty 和 tmux
+
+kitty 是终端模拟器，tmux 是终端复用器，两者可以一起用。kitty 自带标签页和分屏，本机分屏用它就够了；但关掉 kitty 窗口时里面的程序会一起结束，也没有 detach / attach，这两点需要 tmux。Claude Code agent teams 的分屏模式也只认 tmux 和 iTerm2。详细对比见 [tmux](../cs/tmux.md)。
 
 ## SSH 连接远程主机
 
@@ -945,3 +951,9 @@ map ctrl+shift+delete clear_terminal reset active  # Clear terminal and scrollba
 - `S` → **S**plits（自由分割）
 - `A` → st**A**ck（全屏单窗口）
 - `F` → **F**uzzy/Find 搜索（fzf 模糊搜索历史输出）
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-10 | 新增「kitty 和 tmux」小节并链接到 tmux 文章；补 `lastmod`；标签去掉 `reprint`，加 `kitty`、`tmux` | 说明 kitty 不能替代 tmux 的地方；按博客编辑规范补齐 front matter |

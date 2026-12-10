@@ -2,12 +2,14 @@
 title: tmux
 author: "-"
 date: 2016-12-02T07:15:23+00:00
-lastmod: 2026-10-09T21:22:13+08:00
+lastmod: 2026-12-10T06:58:23+08:00
 url: tmux
 categories:
   - Linux
 tags:
   - tmux
+  - kitty
+  - claude-code
   - remix
   - AI-assisted
 aliases:
@@ -159,8 +161,60 @@ $ tmux switch -t 0
 $ tmux switch -t <session-name>
 ```
 
+## tmux 和 kitty 的区别
+
+tmux 和 kitty 不是同一类工具，但功能有重叠，所以常被放在一起比较：
+
+- kitty 是终端模拟器（terminal emulator）：一个 GUI 程序，负责把字符画到屏幕上、处理键盘输入、渲染字体和颜色
+- tmux 是终端复用器（terminal multiplexer）：一个跑在终端里的程序，在一个终端里管理多个 session、window 和 pane
+
+tmux 需要一个终端来显示它，可以跑在 kitty、iTerm2、macOS 自带终端里，也可以跑在 SSH 连上的远程机器上。两者可以一起用：在 kitty 里开 tmux。
+
+重叠的部分是标签页和分屏。kitty 自己有 tab、window（分屏）和多种 layout，在本机只想分屏的话，用 kitty 就够了，不需要 tmux。
+
+kitty 替代不了 tmux 的地方：
+
+| | tmux | kitty |
+| --- | --- | --- |
+| 类型 | 终端复用器，跑在任何终端里 | 终端模拟器，本机 GUI 程序 |
+| 关掉窗口后 | session 还在后台跑，`tmux attach` 接回来 | 窗口里的 shell 和程序一起结束 |
+| SSH 断线 | 远程的 tmux session 不受影响，重连后 attach | 远程进程随连接断开 |
+| 远程机器上分屏 | 在远程机器上运行，分屏在远程 | 分屏在本机，每个 pane 各自 SSH |
+| 被其他程序控制 | `tmux split-window`、`send-keys` 等命令 | 远程控制（`kitten @`），要先在配置里打开 |
+| 渲染、字体、图片 | 不管，交给外层终端 | GPU 渲染、ligature、图片协议 |
+
+一句话：kitty 管"怎么显示"，tmux 管"会话怎么活下去、怎么切分"。需要断线不丢进程或者在服务器上长期跑任务时，还是要 tmux。
+
+kitty 的用法见 [kitty](../linux/kitty.md)。
+
+## Claude Code agent teams 的分屏模式
+
+Claude Code 的 agent teams 有两种显示方式：默认的 in-process 在当前终端里用方向键切换 teammate，任何终端都能用；分屏模式给每个 teammate 一个 pane，所有人的输出同时可见。
+
+分屏模式只支持 tmux 和 iTerm2。Claude Code 用 tmux 命令创建 pane、在 pane 里启动 teammate，它不会去控制 kitty 的窗口。所以在 kitty 里想要分屏，要先在 kitty 里开 tmux：
+
+```bash
+# macOS
+brew install tmux
+
+# start tmux inside kitty, then run claude in it
+tmux new -s claude
+claude
+```
+
+再在 `~/.claude/settings.json` 里设置：
+
+```json
+{
+  "teammateMode": "auto"
+}
+```
+
+`auto` 的意思是在 tmux 或 iTerm2 里运行时分屏，在其他终端里还是 in-process。这只是分屏需要 tmux；不装 tmux 也能用 agent teams。完整说明见 [Claude Code Agent Teams](../ai/claude-code-agent-teams.md)。
+
 ## 维护记录
 
 | 时间 | 修改内容 | 原因 |
 | ---- | -------- | ---- |
 | 2026-10-09 | 修复本地 Hugo 构建的 Raw HTML 警告：代码/配置放入代码块，正文中的尖括号占位符改为行内代码；categories 改为 Linux | 正文中的 HTML/XML 片段被当作原始 HTML 丢弃；文件名/URL/标题按规范调整 |
+| 2026-12-10 | 新增「tmux 和 kitty 的区别」「Claude Code agent teams 的分屏模式」两节 | 体验 agent teams 时需要弄清分屏为什么要 tmux、kitty 能否替代 |
