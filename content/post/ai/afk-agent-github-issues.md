@@ -2,7 +2,7 @@
 title: "AFK Agent: 让 Claude Code 自主处理 GitHub Issue"
 author: "-"
 date: 2026-10-17T07:17:29+08:00
-lastmod: 2026-10-23T10:36:32+08:00
+lastmod: 2026-12-10T07:15:28+08:00
 url: afk-agent-github-issues
 categories:
   - AI
@@ -19,7 +19,7 @@ tags:
 
 这篇写的是基础设施：限额、权限、机器、工具链、定时触发，大部分仍然有效。2026-10-21 起分工变了：写代码的是在 ser8 本机运行的 Cursor，Claude 负责方案评审和代码评审，timer 也暂停了，改成手动触发。协作流程的变化和踩过的坑见 [Claude Code + Cursor: 两家 agent 在一台家用服务器上协作开发](./claude-cursor-cross-review-agents.md)。
 
-Claude Code 相关的参数和 hook 机制在 [Claude Code 使用笔记](./claude-code.md) 里有单独的说明，这里只写怎么把它们组合起来。
+Claude Code 相关的参数和 hook 机制在 [Claude Code Headless](./claude-code-headless.md) 和 [Claude Code 权限](./claude-code-permissions.md) 里有单独的说明，这里只写怎么把它们组合起来。
 
 ## 真正的限制是什么
 
@@ -403,3 +403,4 @@ agent 只有在以下条件都满足时才会自己合并：
 | 2026-10-22 | 按现状更新：Cursor 实现、Claude 评审，timer 停用，标签表加 `cursor-fix`/`agent-review`，旧段落加说明并链接新文章 | 2026-10-21 起分工和流程变了，详见新文章 |
 | 2026-10-21 | 改写 ser8 工具链为什么用 mise 的说明 | 原文说 pacman 数据库没同步所以用 mise，理由不对：旧数据库应该全系统升级；用 mise 是为了锁定项目版本 |
 | 2026-10-23 | 移除草稿状态；修正站内链接和 VPN 名称表述 | 发布文章并遵守内容规范 |
+| 2026-12-10 | 参数和 hook 的链接改指向《Claude Code Headless》《Claude Code 权限》 | 《Claude Code 使用笔记》拆分，相关内容移到了这两篇 |

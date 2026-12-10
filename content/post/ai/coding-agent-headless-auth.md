@@ -2,7 +2,7 @@
 title: "Coding Agent Headless Auth: Claude Code、Codex、Cursor、Antigravity 无人值守登录对比"
 author: "-"
 date: 2026-11-25T15:51:04+08:00
-lastmod: 2026-11-25T15:51:04+08:00
+lastmod: 2026-12-10T07:15:28+08:00
 url: coding-agent-headless-auth
 categories:
   - AI
@@ -36,7 +36,7 @@ tags:
 Warning: this sign-in can end at any time from now until 2026-11-25. Renewing it does not move that date. Run claude auth login now, or use claude setup-token for unattended jobs.
 ```
 
-官方给的办法是 `claude setup-token`：浏览器授权后打印一个一年有效的 OAuth token（前缀 `sk-ant-oat`），不会存到本地，要自己放进环境变量 `CLAUDE_CODE_OAUTH_TOKEN`。细节见 [Claude Code 使用笔记](./claude-code.md) 里的「无人值守机器上的登录：claude setup-token」。
+官方给的办法是 `claude setup-token`：浏览器授权后打印一个一年有效的 OAuth token（前缀 `sk-ant-oat`），不会存到本地，要自己放进环境变量 `CLAUDE_CODE_OAUTH_TOKEN`。细节见 [Claude Code Headless](./claude-code-headless.md) 里的「无人值守机器上的登录：claude setup-token」。
 
 我在 SER8 上只用这个 token（清空 `CLAUDE_CONFIG_DIR`，不读已有登录）测过：
 
@@ -104,3 +104,9 @@ agy -p "/quota"
 - [Codex Authentication](https://developers.openai.com/codex/auth)
 - [Cursor CLI Authentication](https://cursor.com/docs/cli/reference/authentication)
 - [Antigravity CLI Authenticate](https://antigravity.google/docs/install?tab=cli)、[Headless mode](https://antigravity.google/docs/cli/headless)
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-10 | setup-token 的链接改指向《Claude Code Headless》 | 《Claude Code 使用笔记》拆分，这一节移到了新文章 |
