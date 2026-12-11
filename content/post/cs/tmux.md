@@ -2,7 +2,7 @@
 title: tmux
 author: "-"
 date: 2016-12-02T07:15:23+00:00
-lastmod: 2026-12-10T06:58:23+08:00
+lastmod: 2026-12-11T12:02:46+08:00
 url: tmux
 categories:
   - Linux
@@ -212,9 +212,18 @@ claude
 
 `auto` 的意思是在 tmux 或 iTerm2 里运行时分屏，在其他终端里还是 in-process。这只是分屏需要 tmux；不装 tmux 也能用 agent teams。完整说明见 [Claude Code Agent Teams](../ai/claude-code-agent-teams.md)。
 
+## 中文输入法下快捷键没反应
+
+`Ctrl+b` 加 `%` 不分屏，但直接输入 `tmux split-window -h` 能分屏，说明 tmux 本身没问题，是按键没到 tmux。在 macOS 上最常见的原因是中文输入法：拼音模式下，前缀键后面的 `%`、`"` 或字母会被输入法拿去处理（变成全角字符或进入候选框），tmux 收不到。
+
+切到英文（系统的 ABC，或输入法自己的英文模式）再按就好了。tmux 的快捷键都是"前缀键加一个字符"，所以在 tmux 里操作快捷键时都要用英文。
+
+另外，tmux 的快捷键是 `Ctrl`，不是 `Command`：`Command` 组合键会被 kitty 自己拦下，到不了 tmux。
+
 ## 维护记录
 
 | 时间 | 修改内容 | 原因 |
 | ---- | -------- | ---- |
 | 2026-10-09 | 修复本地 Hugo 构建的 Raw HTML 警告：代码/配置放入代码块，正文中的尖括号占位符改为行内代码；categories 改为 Linux | 正文中的 HTML/XML 片段被当作原始 HTML 丢弃；文件名/URL/标题按规范调整 |
 | 2026-12-10 | 新增「tmux 和 kitty 的区别」「Claude Code agent teams 的分屏模式」两节 | 体验 agent teams 时需要弄清分屏为什么要 tmux、kitty 能否替代 |
+| 2026-12-11 | 新增「中文输入法下快捷键没反应」 | 第一次在 kitty 里用 tmux 时遇到，原因是拼音输入法吞掉了前缀键后面的字符 |

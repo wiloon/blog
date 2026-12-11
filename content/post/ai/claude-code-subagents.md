@@ -2,7 +2,7 @@
 title: "Claude Code Subagents: 子代理"
 author: "-"
 date: 2026-12-10T07:15:28+08:00
-lastmod: 2026-12-10T07:15:28+08:00
+lastmod: 2026-12-11T12:02:46+08:00
 ShowToc: true
 TocOpen: true
 UseHugoToc: true
@@ -106,4 +106,10 @@ attempt to fix the code yourself, just report.
 - **并行处理**：多个独立子任务可以同时派发给不同子代理并行跑，比串行一个个做更快
 - **可复用、可共享**：项目级子代理进 git 后，团队所有人用同一套审查/测试/调试规范，不用每人各自维护一份 prompt
 
-子代理只把结果交回主会话，彼此之间不讨论。需要几个 agent 互相发消息、互相质疑时，用 agent teams，见 [Claude Code Agent Teams](./claude-code-agent-teams.md)。
+子代理只把结果交回主会话，彼此之间不讨论。同一个定义文件也能当 agent teams 的 teammate 用；用作 teammate 时别写 `tools` 字段，原因见 [Agent Teams 实践](./claude-code-agent-teams-design-review.md)。需要几个 agent 互相发消息、互相质疑时，用 agent teams，见 [Claude Code Agent Teams](./claude-code-agent-teams.md)。
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-11 | 末尾补充子代理定义也能当 agent teams 的 teammate 用 | 把常用的评审角色固化成了定义，同时给 teammate 用 |

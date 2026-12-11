@@ -2,7 +2,7 @@
 title: "Claude Code Agent Teams: 多个 Claude Code 会话组队"
 author: "-"
 date: 2026-12-10T06:58:23+08:00
-lastmod: 2026-12-10T06:58:23+08:00
+lastmod: 2026-12-11T12:02:46+08:00
 ShowToc: true
 TocOpen: true
 UseHugoToc: true
@@ -22,7 +22,7 @@ Agent teams 是 Claude Code 的一个实验功能：一个会话当 lead（组�
 
 本文内容基于 2026-12 的官方文档 <https://code.claude.com/docs/en/agent-teams>，当时的 Claude Code 版本是 2.1.340。它还是实验功能，细节变化快，用之前以官方文档为准。
 
-Claude Code 的总体笔记在 [Claude Code 使用笔记](./claude-code.md)，subagent 的定义方式见 [Claude Code Subagents](./claude-code-subagents.md)。
+Claude Code 的总体笔记在 [Claude Code 使用笔记](./claude-code.md)，subagent 的定义方式见 [Claude Code Subagents](./claude-code-subagents.md)。我用 agent teams 评审需求的实际过程和定下来的工作流程，见 [Claude Code Agent Teams 实践：用多角色团队评审需求](./claude-code-agent-teams-design-review.md)。
 
 ## 和 subagent 的区别
 
@@ -80,7 +80,7 @@ one on correctness, one on test coverage, one playing devil's advocate.
 Use Sonnet for each teammate.
 ```
 
-也可以复用已经定义好的 subagent：
+也可以复用已经定义好的 subagent。注意分屏模式下，定义里的 `tools` 字段会让 teammate 拿不到 `SendMessage`，细节见实践那篇：
 
 ```text
 Spawn a teammate using the security-reviewer agent type to audit the auth module.
@@ -203,3 +203,9 @@ SER8 上的 baton 流水线也是一个 agent 一个独立实例，所以"每个
 另外两个因素也让它不适合默认打开：token 消耗随 teammate 数量线性增长；以及上面说的，Claude 给 subagent 起名字就会自动组队，不提示用户。
 
 Anthropic 没有公开说明内部有多少人在用，也没有给出转正的时间表。有第三方文章提到发布时的定位是 research preview。
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-11 | 开头链接到实践文章；复用 subagent 定义处提醒 `tools` 字段的影响 | 新写了 agent teams 评审需求的实践记录 |
