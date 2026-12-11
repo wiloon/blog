@@ -2,7 +2,7 @@
 title: Claude Code 使用笔记
 author: "-"
 date: 2026-04-20T12:54:03+08:00
-lastmod: 2026-12-10T06:58:23+08:00
+lastmod: 2026-12-11T12:02:46+08:00
 ShowToc: true
 TocOpen: true
 UseHugoToc: true
@@ -21,6 +21,7 @@ tags:
 - 功能
   - [Claude Code Subagents](./claude-code-subagents.md)：子代理的定义、作用范围和调用方式
   - [Claude Code Agent Teams](./claude-code-agent-teams.md)：多个 Claude Code 会话组队，lead 加 teammate
+    - [Agent Teams 实践：用多角色团队评审需求](./claude-code-agent-teams-design-review.md)：角色设计、先设计提示词再启动团队的流程
   - [Claude Code Code Mode](./claude-code-code-mode.md)：用一段 JavaScript 完成多次工具调用
   - [CLAUDE.md vs Memory](./claude-md-vs-memory.md)：规则和事实分开放
   - [Playwright e2e、Playwright MCP、Claude in Chrome](./playwright-e2e-mcp-claude-in-chrome.md)：三种浏览器自动化的分工
@@ -262,3 +263,4 @@ transcript 指的是**一次会话的完整记录**：你的消息、Claude 的�
 | 2026-11-29 | 新增「Code Mode：用一段 JavaScript 完成多次工具调用」章节 | Claude Code 推出实验功能 Code Mode，它只能在交互式会话里用，并改变了 hook 和 auto mode 的行为 |
 | 2026-12-04 | 「CLAUDE.md 与 AGENTS.md」一节加上指向《CLAUDE.md vs Memory》的链接 | CLAUDE.md 和 auto memory 的分工另写成单独文章 |
 | 2026-12-10 | 拆分：Loop 一节并入《Loop Engineering》；Headless、权限（含 auto mode、Hooks、settings 分层）、Code Mode、Subagents 各自成文；开头新增「相关文章」列出所有子文章 | 全文 900 多行，混了多个独立主题；新写了 agent teams 文章，需要一个从总笔记出发的入口 |
+| 2026-12-11 | 「相关文章」在 Agent Teams 下加上实践文章 | 新写了 agent teams 评审需求的实践记录 |
