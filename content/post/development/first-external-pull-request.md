@@ -24,6 +24,28 @@ Baton 是我开发的一个自动化 Agent 开发工具。它根据 GitHub Issue
 
 收到 PR 时，我发现自己虽然经常使用 GitHub，也处理过很多由自己的 Agent 提交的 PR，但没有实际处理过外部贡献。我不太清楚应该由谁负责修改代码，又该由谁解决合并冲突。于是借这次机会，把整个过程梳理了一遍。
 
+## 对贡献者公开仓库的一些观察
+
+收到 PR 后，我也去看了 Beehtrix 的 GitHub 主页。他的账户创建于 2017 年，个人活动采用了隐私设置，主页不显示详细的贡献记录。这是 GitHub 提供的正常功能，公开仓库和公开 PR 仍然可以访问。
+
+我在 2026 年 12 月 20 日通过 GitHub API 查询了他的公开仓库，统计结果如下：
+
+| 指标 | 数量 |
+| --- | --- |
+| 公开仓库 | 1,398 |
+| Fork 仓库 | 1,389 |
+| 非 Fork 仓库 | 9 |
+| 2026 年 12 月创建的 Fork | 1,367 |
+| 单日创建 Fork 的最高数量（UTC） | 178 |
+
+99.4% 的公开仓库是 Fork，且大部分集中在 12 月创建。最近创建的 100 个仓库也全部是 Fork。以上数字是当时可见的公开仓库快照，后续可能发生变化。
+
+我以前主要通过 Star 收藏感兴趣的项目，而 Fork 会在自己的账户下创建一个独立的仓库副本，便于保留代码、修改和提交 PR。也有用户通过 Fork 保存感兴趣的仓库。由于他的个人主页隐藏了 Stars 等信息，我无法判断他是否同时使用 Star。
+
+这种集中创建大量 Fork 的行为让我想到，用户可能通过脚本或其他自动化程序批量处理仓库，也可能是近期非常活跃的 GitHub 用户。结合 Baton 的 Issue 和 PR，也让我想到可以利用 Agent 寻找已有的待修复任务，再提交代码贡献。不过，公开数据只能说明 Fork 的数量和时间分布，无法确定这位贡献者使用了什么工具，或者为什么这样操作。
+
+对于本次贡献，我能够确认的是他提交的修复解决了实际存在的问题，也通过了我们的评审和完整 CI。以后处理其他贡献时，我仍然会根据每个 PR 的实际改动和验证结果作出判断。
+
 ## 他修复的问题
 
 当 Baton 判断一个操作涉及不可逆决策，例如存在尚未解决的安全问题时，会停止自动执行，把任务交给项目维护者。交接过程会在 GitHub 上发布一条说明评论，再更新任务的标签和本地状态。
@@ -95,3 +117,6 @@ Squash Merge 会将 PR 的多个提交压缩为一个主分支提交。维护者
 - [GitHub Docs - Reviewing proposed changes in a pull request](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request)
 - [GitHub Docs - Allowing changes to a pull request branch created from a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork)
 - [GitHub Docs - Approving workflow runs from forks](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)
+- [GitHub Docs - Setting your profile to private](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/setting-your-profile-to-private)
+- [GitHub Docs - Saving repositories with stars](https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars)
+- [GitHub Docs - Forks](https://docs.github.com/en/pull-requests/reference/forks)
