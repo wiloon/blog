@@ -2,7 +2,7 @@
 title: "Aliyun RAM: AccessKey vs API Key 两种凭证的区别"
 author: "-"
 date: 2026-12-02T13:19:05+08:00
-lastmod: 2026-12-02T13:19:05+08:00
+lastmod: 2026-12-16T15:30:18+08:00
 url: aliyun-ram-accesskey-vs-api-key
 categories:
   - cloud
@@ -13,6 +13,8 @@ tags:
   - remix
   - AI-assisted
 ---
+
+[阿里云使用笔记](./aliyun.md)
 
 阿里云 RAM 用户的「凭证管理」页上有两种可以给程序用的凭证：AccessKey 和 API Key。两者都是长期凭证，都能让程序代表这个 RAM 用户调用云服务的 API，区别在于能用在多大的范围、能活多久。
 
@@ -81,10 +83,16 @@ API Key 解决的是另一种场景：凭证要交给一个只用某一个服务
 
 这里用 AccessKey，因为 ossutil 这类工具走的是签名方式。范围控制放在 RAM 用户的策略上：每个用户只有一个前缀、一个方向的权限，即使 AccessKey 泄露，也只影响这一个目录。用户和策略由 OpenTofu 管理，AccessKey 在控制台生成后直接存进密码管理器，不经过 OpenTofu，这样 Secret 不会留在 state 文件里。
 
-OSS 的基本用法见 [Aliyun OSS 与 ossutil](../../inbox/aliyun-oss.md)，AWS 那边的对应概念见 [AWS IAM](../aws/iam.md)。
+OSS 的基本用法见 [Aliyun OSS 与 ossutil](./oss.md)，AWS 那边的对应概念见 [AWS IAM](../aws/iam.md)。
 
 ## 参考
 
 - [服务凭证管理（API Key）- 阿里云 RAM 文档](https://help.aliyun.com/zh/ram/user-guide/service-credential-management-api-key/)
 - [创建 API Key - 阿里云 RAM 文档](https://help.aliyun.com/zh/ram/user-guide/create-api-key)
 - [访问密钥（AccessKey）常见问题 - 阿里云 RAM 文档](https://help.aliyun.com/zh/ram/support/faq-about-accesskey-pairs)
+
+## 维护记录
+
+| 时间 | 修改内容 | 原因 |
+| ---- | -------- | ---- |
+| 2026-12-16 | 补充阿里云总览链接并更新 OSS 文章链接 | 串联阿里云笔记 |
